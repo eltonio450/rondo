@@ -1,3 +1,5 @@
+[← Rondo hub](../README.md)
+
 # Rondo
 
 > A Git-native protocol and reference runner for turning long-lived work into small, reviewable pull requests.
@@ -192,7 +194,7 @@ Detailed, preservation-aware instructions are in [INSTALL.md](INSTALL.md).
 - GitHub Actions logs include ticket slugs, agent identifiers, branches, and errors. Do not put secrets in ticket text or prompt overrides.
 - A dispatch may complete remotely after the workflow times out. Inspect open PRs and provider state before manually retrying.
 
-See [SECURITY.md](SECURITY.md) for the trust model and deployment checklist.
+See [SECURITY.md](../SECURITY.md) for the trust model and deployment checklist.
 
 ## Honest limits
 
@@ -210,13 +212,13 @@ See [SECURITY.md](SECURITY.md) for the trust model and deployment checklist.
 - [ADAPT.md](ADAPT.md) — architecture and porting guide.
 - [`action/`](action/) — reference GitHub runner.
 - [`schemas/ticket.schema.json`](schemas/ticket.schema.json) — ticket frontmatter schema.
-- [`skills/`](skills/) — standalone author/install/resume helpers.
-- [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md) — operations and project governance.
+- [`skills/`](skills/) — seven Build Your Software Factory stage skills and three core Rondo operator skills.
+- [SECURITY.md](../SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md) — operations and project governance.
 
 ## Development
 
 ```bash
-cd action
+cd software-factory/action
 npm test
 ```
 
@@ -224,4 +226,4 @@ The reference Action targets Node 24 and has no runtime dependencies. Read [CONT
 
 ## License
 
-[MIT](LICENSE). Rondo itself has no hosted service or control plane; your chosen VCS and agent provider may be hosted services with their own pricing and data policies.
+[MIT](../LICENSE). Rondo itself has no hosted service or control plane; your chosen VCS and agent provider may be hosted services with their own pricing and data policies.

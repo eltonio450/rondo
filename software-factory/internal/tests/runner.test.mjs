@@ -409,3 +409,21 @@ test("invalid adapter results fail the ticket and never enter the mapping", asyn
   assert.equal(Object.hasOwn(persisted, "bad-branch"), false);
   assert.equal(Object.hasOwn(persisted, "bad-ref"), false);
 });
+
+test("ignores subdirectories ending in .md and uses ASCII slug order", async (t) => {
+  const repoRoot = createRepo(t, {
+    "a0": ticketContent({ priority: 1 }),
+    "a-": ticketContent({ priority: 1 }),
+  });
+  mkdirSync(join(repoRoot, "tickets", "ignored.md"));
+  const gh = createGh();
+  const calls = [];
+  const adapter = {
+    async dispatch(input) {
+      calls.push(input.ticketFile);
+      return { agentId: "agent", branchName: input.suggestedBranch };
+    },
+  };
+  await runCycle(cycleArgs({ repoRoot, gh, adapter }));
+  assert.deepEqual(calls, ["tickets/a-.md", "tickets/a0.md"]);
+});

@@ -12,3 +12,5 @@ coverage/
 .next/
 *.tsbuildinfo
 .claude/settings.local.json
+test-results/
+playwright-report/

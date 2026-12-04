@@ -226,7 +226,7 @@ The reference Action targets Node 24.
 - Operators MUST review what prompt and repository metadata leave their environment.
 - Workflow dependencies and Rondo itself SHOULD be pinned to reviewed immutable commit SHAs.
 
-See [SECURITY.md](SECURITY.md).
+See [SECURITY.md](../SECURITY.md).
 
 ## 12. Conformance
 

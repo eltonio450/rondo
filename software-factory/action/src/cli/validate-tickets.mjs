@@ -6,7 +6,7 @@
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { isIsoCalendarDate, parseFrontmatter } from "../lib/frontmatter.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -189,8 +189,9 @@ export function main(argv) {
   const ticketsDir = resolve(argv[2] || "tickets");
   let files;
   try {
-    files = readdirSync(ticketsDir)
-      .filter((f) => f.endsWith(".md"))
+    files = readdirSync(ticketsDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+      .map((entry) => entry.name)
       .sort();
   } catch (e) {
     if (e.code === "ENOENT") {
@@ -234,6 +235,6 @@ export function main(argv) {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   process.exit(main(process.argv));
 }

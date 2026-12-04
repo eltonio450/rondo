@@ -16,7 +16,7 @@ This repository defines the Rondo protocol and its GitHub/Node reference runner.
 ## Validate
 
 ```bash
-cd action && npm test
+cd software-factory/action && npm test
 ```
 
 For validator changes, test valid, invalid, empty-present, and missing ticket directories. For documentation changes, check relative links, `<RONDO_REF>` usage, versions, and workflow input names.

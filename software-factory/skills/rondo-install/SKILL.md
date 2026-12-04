@@ -35,8 +35,8 @@ Show any existing Rondo artifact before changing it.
 Prefer an already reviewed local Rondo checkout at `<RONDO_REF>`. Otherwise, after the human supplies that SHA, retrieve the raw files at exactly:
 
 ```text
-https://raw.githubusercontent.com/eltonio450/rondo/<RONDO_REF>/INSTALL.md
-https://raw.githubusercontent.com/eltonio450/rondo/<RONDO_REF>/install/<brick-file>
+https://raw.githubusercontent.com/eltonio450/rondo/<RONDO_REF>/software-factory/INSTALL.md
+https://raw.githubusercontent.com/eltonio450/rondo/<RONDO_REF>/software-factory/install/<brick-file>
 ```
 
 Do not fetch from `main`. Read `INSTALL.md` and every selected brick completely.

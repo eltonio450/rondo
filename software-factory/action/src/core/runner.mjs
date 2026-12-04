@@ -84,7 +84,7 @@ export async function runCycle({
     const pa = validPriorityOrLast(a.frontmatter.priority);
     const pb = validPriorityOrLast(b.frontmatter.priority);
     if (pa !== pb) return pa - pb;
-    return a.slug.localeCompare(b.slug);
+    return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
   });
 
   const dispatched = [];
@@ -307,13 +307,15 @@ async function findOrCreateRegistry({ gh, log, dryRun }) {
 async function scanTickets(ticketsDir, log) {
   let entries;
   try {
-    entries = await readdir(ticketsDir);
+    entries = await readdir(ticketsDir, { withFileTypes: true });
   } catch (err) {
     if (err.code === "ENOENT") return [];
     throw err;
   }
   const out = [];
-  for (const name of entries) {
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const name = entry.name;
     if (extname(name) !== ".md") continue;
     const slug = basename(name, ".md");
     if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug)) {

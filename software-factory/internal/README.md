@@ -19,16 +19,16 @@ Some areas may still be missing coverage. This list is the target, not a claim t
 
 ## Run
 
-Use Node 24 from the repository root:
+Use Node 24 from the repository root. Run either the repository-root command below or change into `software-factory/action/`:
 
 ```bash
-node --test 'internal/tests/*.test.mjs'
+node --test 'software-factory/internal/tests/*.test.mjs'
 ```
 
 Or:
 
 ```bash
-cd action
+cd software-factory/action
 npm test
 npm run test:coverage
 ```

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -163,6 +163,22 @@ test("a missing tickets directory is an empty queue, not a setup error", (t) => 
   console.log = () => {};
   try {
     assert.equal(main(["node", "validate-tickets.mjs", join(root, "tickets")]), 0);
+  } finally {
+    console.log = originalLog;
+  }
+});
+
+test("ignores subdirectories ending in .md", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "rondo-validator-dir-"));
+  const tickets = join(root, "tickets");
+  mkdirSync(tickets);
+  mkdirSync(join(tickets, "ignored.md"));
+  writeFileSync(join(tickets, "valid.md"), fm());
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const originalLog = console.log;
+  console.log = () => {};
+  try {
+    assert.equal(main(["node", "validate-tickets.mjs", tickets]), 0);
   } finally {
     console.log = originalLog;
   }

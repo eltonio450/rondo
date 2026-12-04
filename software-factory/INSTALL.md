@@ -105,10 +105,10 @@ Before committing or pushing:
 6. From a reviewed Rondo checkout at the same ref, validate tickets:
 
    ```bash
-   node action/src/cli/validate-tickets.mjs "<ticketsDir>"
+   node software-factory/action/src/cli/validate-tickets.mjs "<ticketsDir>"
    ```
 
-7. If working in the Rondo source itself, run `cd action && npm test` on Node 24.
+7. If working in the Rondo source itself, run `cd software-factory/action && npm test` on Node 24. Paths in this guide are relative to the repository root unless a step explicitly changes into `software-factory/`.
 
 Report any check that could not run. Do not translate “not run” into “passed”.
 

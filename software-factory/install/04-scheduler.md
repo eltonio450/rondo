@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: eltonio450/rondo/action@<RONDO_REF>
+      - uses: eltonio450/rondo/software-factory/action@<RONDO_REF>
         with:
           dry-run: ${{ inputs.dry_run }}
           tickets-dir: "<ticketsDir>"

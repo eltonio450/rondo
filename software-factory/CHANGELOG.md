@@ -1,3 +1,7 @@
+## Unreleased
+
+- Moved the Rondo implementation into `software-factory/` and fixed directory-safe ticket scanning plus deterministic ASCII slug ordering.
+
 # Changelog
 
 Notable user-visible changes are recorded here. Rondo installation should pin an immutable commit; version headings are discovery aids, not a substitute for reviewing that pin.

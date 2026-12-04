@@ -74,7 +74,7 @@ Input environment names from GitHub Actions have historically appeared in hyphen
 Requires Node 24.
 
 ```bash
-cd action
+cd software-factory/action
 npm test
 ```
 
@@ -90,6 +90,6 @@ Before changing a public boundary:
 
 ## Packaging and releases
 
-The host workflow should reference `eltonio450/rondo/action@<RONDO_REF>`, where `<RONDO_REF>` is a reviewed immutable commit SHA. Do not document an unreleased tag as if it exists, and do not recommend `main` for production.
+The host workflow should reference `eltonio450/rondo/software-factory/action@<RONDO_REF>`, where `<RONDO_REF>` is a reviewed immutable commit SHA. Do not document an unreleased tag as if it exists, and do not recommend `main` for production.
 
 The Action has no runtime dependencies. Release checks must still verify that the checked-in source, `action.yml` runtime, package metadata, spec version, tests, and documentation agree.

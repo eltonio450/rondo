@@ -50,7 +50,7 @@ jobs:
         env:
           RONDO_SOURCE: "<rondoCheckoutPath>"
           RONDO_TICKETS_DIR: "<ticketsDir>"
-        run: node "$RONDO_SOURCE/action/src/cli/validate-tickets.mjs" "$RONDO_TICKETS_DIR"
+        run: node "$RONDO_SOURCE/software-factory/action/src/cli/validate-tickets.mjs" "$RONDO_TICKETS_DIR"
 ```
 
 Replace every remaining placeholder. `<RONDO_REF>` is the same reviewed commit SHA used by the runner. The checkout/setup-node SHAs above match Rondo's reviewed CI at the time of writing; a host may substitute other reviewed immutable SHAs required by its policy.

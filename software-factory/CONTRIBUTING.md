@@ -19,7 +19,7 @@ Rondo is a protocol plus a small reference implementation. Changes should keep t
 Run:
 
 ```bash
-cd action
+cd software-factory/action
 npm test
 npm run test:coverage
 ```

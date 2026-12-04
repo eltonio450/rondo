@@ -1,0 +1,208 @@
+---
+/**
+ * The home page's hero: one decision saved in a file, then reused by a new
+ * session. Without JavaScript or with reduced motion, the whole story shows
+ * at once; otherwise it plays as a loop while it is on screen.
+ */
+const files = [
+  { name: 'AGENTS.md', kind: 'file', note: 'rules' },
+  { name: 'knowledge/', kind: 'dir' },
+  { name: 'clients.md', kind: 'sub' },
+  { name: 'reporting.md', kind: 'sub', fresh: true },
+  { name: 'skills/', kind: 'dir' },
+  { name: 'weekly-report/', kind: 'sub' },
+];
+---
+<figure class="demo" data-demo aria-labelledby="demo-caption">
+  <div class="demo-window">
+    <div class="demo-bar" aria-hidden="true"><span class="demo-lights"><i></i><i></i><i></i></span><span class="demo-title">Claude Code · my-agent</span></div>
+    <div class="demo-body">
+      <div class="demo-files">
+        <p class="demo-k">Your files</p>
+        <ul>
+          {files.map(file => (
+            <li class={`f-${file.kind}${file.fresh ? ' f-fresh' : ''}`} data-demo-step={file.fresh ? 'file' : undefined}>
+              <span class="f-icon" aria-hidden="true"></span>{file.name}{file.fresh && <span class="f-tag">saved</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="demo-chat">
+        <div class="demo-session" data-demo-session="1">
+          <p class="demo-label" data-demo-step="label1">Monday</p>
+          <p class="msg msg-you" data-demo-step="you1" data-demo-type>For the weekly report, compare each Friday with the previous Friday. Save that.</p>
+          <p class="msg msg-agent" data-demo-step="agent1"><span class="msg-text">Saved in <code>knowledge/reporting.md</code>, with today’s date.</span></p>
+        </div>
+        <p class="demo-divider" data-demo-step="divider"><span>New session · next Monday · no chat history</span></p>
+        <div class="demo-session" data-demo-session="2">
+          <p class="msg msg-you" data-demo-step="you2" data-demo-type>Prepare this week’s report.</p>
+          <p class="msg msg-agent" data-demo-step="agent2"><span class="msg-text">Reading <code>knowledge/reporting.md</code>: comparing Fri 16 with Fri 9 Oct, as you decided.</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption id="demo-caption"><strong>Say it once. It stays.</strong> Illustration: the decision goes into a file you own. A week later, a new session reads it and uses it.</figcaption>
+</figure>
+<script>
+  const found = document.querySelector<HTMLElement>('[data-demo]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (found && !reduce.matches && 'IntersectionObserver' in window) {
+    const demo: HTMLElement = found;
+    let inView = false;
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(demo);
+
+    // Time only passes while the demo is visible; requestAnimationFrame also pauses in background tabs.
+    const wait = (ms: number) => new Promise<void>(resolve => {
+      let left = ms;
+      let last = performance.now();
+      const tick = (now: number) => {
+        if (inView) left -= now - last;
+        last = now;
+        if (left <= 0) resolve(); else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    const step = (name: string) => demo.querySelector<HTMLElement>(`[data-demo-step="${name}"]`)!;
+    const show = (name: string) => step(name).classList.remove('is-off');
+    const session = (n: string) => demo.querySelector<HTMLElement>(`[data-demo-session="${n}"]`)!;
+
+    // Split each typed message into a visible part and a transparent rest, so the layout never moves.
+    const typed = [...demo.querySelectorAll<HTMLElement>('[data-demo-type]')].map(el => {
+      const text = el.textContent || '';
+      el.textContent = '';
+      const on = document.createElement('span');
+      const off = document.createElement('span');
+      on.className = 't-on';
+      off.className = 't-off';
+      el.append(on, off);
+      return { el, text, on, off };
+    });
+    const typeOf = (el: HTMLElement) => typed.find(item => item.el === el)!;
+    const setTyped = (item: ReturnType<typeof typeOf>, n: number) => {
+      item.on.textContent = item.text.slice(0, n);
+      item.off.textContent = item.text.slice(n);
+    };
+
+    async function type(name: string) {
+      const item = typeOf(step(name));
+      show(name);
+      item.el.classList.add('is-typing');
+      for (let n = 1; n <= item.text.length; n++) {
+        setTyped(item, n);
+        await wait(item.text[n - 1] === ' ' ? 55 : 30);
+      }
+      item.el.classList.remove('is-typing');
+    }
+
+    async function reply(name: string) {
+      const el = step(name);
+      el.classList.add('is-thinking');
+      show(name);
+      await wait(850);
+      el.classList.remove('is-thinking');
+    }
+
+    function pulseFile() {
+      const file = step('file');
+      file.classList.remove('is-pulsing');
+      void file.offsetWidth;
+      file.classList.add('is-pulsing');
+    }
+
+    function reset() {
+      demo.querySelectorAll<HTMLElement>('[data-demo-step]').forEach(el => el.classList.add('is-off'));
+      typed.forEach(item => setTyped(item, 0));
+      session('1').classList.remove('is-past');
+    }
+
+    async function play() {
+      demo.classList.add('is-playing');
+      for (;;) {
+        reset();
+        demo.classList.remove('is-fading');
+        await wait(500);
+        show('label1');
+        await wait(350);
+        await type('you1');
+        await wait(300);
+        await reply('agent1');
+        show('file');
+        pulseFile();
+        await wait(2200);
+        session('1').classList.add('is-past');
+        show('divider');
+        await wait(1300);
+        await type('you2');
+        await wait(300);
+        pulseFile();
+        await reply('agent2');
+        await wait(4200);
+        demo.classList.add('is-fading');
+        await wait(600);
+      }
+    }
+    play();
+  }
+</script>
+<style>
+.demo{margin:0;min-width:0}
+.demo-window{border:1px solid var(--line);background:var(--white);border-radius:14px;box-shadow:0 30px 70px -36px rgba(25,24,23,.35);overflow:hidden}
+.demo-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--paper);font-size:12px;color:var(--muted)}
+.demo-lights{display:flex;gap:6px}.demo-lights i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.demo-body{display:grid;grid-template-columns:188px minmax(0,1fr);min-height:360px}
+.demo-files{padding:18px 14px;border-right:1px solid var(--line);background:var(--paper)}
+.demo-k{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.demo-files ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.demo-files li{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;white-space:nowrap}
+.f-sub{padding-left:22px!important}
+.f-icon{width:9px;height:11px;border:1.4px solid var(--muted);border-radius:1.5px;flex-shrink:0}
+.f-dir .f-icon{width:11px;height:9px;border-radius:1px 3px 1.5px 1.5px}
+.f-fresh{background:var(--orange-soft);color:var(--accent)}
+.f-fresh .f-icon{border-color:var(--accent)}
+.f-tag{margin-left:auto;font-family:var(--sans);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.demo-chat{padding:18px 20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.demo-session{display:flex;flex-direction:column;gap:10px}
+.demo-label{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;position:relative}
+.msg-you{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:4px}
+.msg-agent{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px}
+.msg code{font-size:12px;color:var(--accent);overflow-wrap:anywhere}
+.demo-divider{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:11px;font-weight:500;color:var(--accent);text-align:center}
+.demo-divider::before,.demo-divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.demo figcaption{margin-top:14px;font-size:13px;color:var(--muted)}
+.demo figcaption strong{color:var(--ink);font-weight:500}
+
+/* Hidden until the script starts the loop, so the full story never flashes first. */
+:global(.motion) .demo:not(.is-playing) [data-demo-step]{opacity:0}
+
+/* Playing: steps fade in, typed text grows in place, the past session dims. */
+.is-playing [data-demo-step]{transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1),background-color .45s}
+.is-playing [data-demo-step].is-off{opacity:0;transform:translateY(6px)}
+.is-playing .demo-session,.is-playing .demo-chat{transition:opacity .6s ease}
+.is-playing .demo-session.is-past{opacity:.35}
+.is-playing .f-fresh{max-height:32px;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1),max-height .45s ease,padding .45s ease,background-color .45s}
+.is-playing .f-fresh.is-off{max-height:0;padding-block:0}
+.is-playing.is-fading .demo-chat,.is-playing.is-fading [data-demo-step="file"]{opacity:0}
+.demo :global(.t-off){color:transparent}
+.is-typing :global(.t-on)::after{content:'';display:inline-block;width:2px;height:1.05em;margin:0 -2px 0 0;background:currentColor;vertical-align:-3px;animation:demo-caret .9s steps(1) infinite}
+.is-thinking .msg-text{visibility:hidden}
+.is-thinking::after{content:'';position:absolute;left:16px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--muted);box-shadow:11px 0 0 var(--muted),22px 0 0 var(--muted);animation:demo-dots 1s ease-in-out infinite}
+.is-pulsing{animation:demo-pulse 1.4s ease-out}
+@keyframes demo-caret{50%{opacity:0}}
+@keyframes demo-dots{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes demo-pulse{0%{box-shadow:0 0 0 0 rgba(105,69,216,.45)}100%{box-shadow:0 0 0 12px rgba(105,69,216,0)}}
+
+@media(max-width:700px){
+  .demo-body{grid-template-columns:1fr;min-height:0}
+  .demo-files{border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}
+  .demo-files ul{display:flex;flex-wrap:wrap;gap:4px}
+  .demo-files li{padding:4px 8px;border:1px solid var(--line);background:var(--white)}
+  .f-sub{padding-left:8px!important}
+  .f-dir{display:none!important}
+  .demo-files .f-fresh{border-color:var(--accent);background:var(--orange-soft)}
+  .f-tag{margin-left:4px}
+  .demo-chat{padding:14px 14px 18px}
+  .msg{max-width:94%;font-size:13.5px}
+}
+</style>

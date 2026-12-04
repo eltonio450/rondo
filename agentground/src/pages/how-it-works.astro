@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RepoExplorer from '../components/RepoExplorer.astro';
+import EngineSwap from '../components/EngineSwap.astro';
+const cycle = [
+  { title: 'Read the relevant memory', text: 'You open the workspace and give the agent a task. Its instructions point to an index; it opens the subject notes and procedures it needs. Files are not all loaded automatically.' },
+  { title: 'Work with that context', text: 'The agent uses the saved facts, decisions and process to help you. It checks sources and asks when something is missing or contradictory.' },
+  { title: 'Review what should last', text: 'At the end, ask it to propose updates: a decision and its reason, a corrected fact, or an improved procedure. Review the changes; keep uncertainty and sources visible.' },
+  { title: 'Save and synchronize', text: 'The agent edits the appropriate files. Git records selected changes in a commit; pushing sends those commits to your private GitHub repository. Unsaved conversation is not part of this memory.' },
+  { title: 'Reopen and verify', text: 'In a fresh session, ask the agent to find a saved decision or follow a procedure, citing its file. On another computer, first synchronize the repository and check the tools and instructions.' },
+];
+---
+<Layout title="From Claude to your own agent: how it works — Agentground" description="Understand how readable files, Git history and your private GitHub repository become a long-term memory you control and can use with compatible AI agents.">
+  <header class="container intro">
+    <p class="eyebrow">How it works</p>
+    <h1>An agent built<br /><span>around your work.</span></h1>
+    <p class="lead">You move from Claude chat to Claude Code working in your own folder. It reads your saved context, follows your processes and uses connected tools for the task. Its long-term memory is a collection of files you can inspect, improve and take to another compatible agent.</p>
+  </header>
+
+  <section class="container section location" id="where-it-lives" aria-labelledby="location-title">
+    <div class="section-heading"><div><p class="eyebrow">Where everything lives</p><h2 id="location-title">Separate the AI<br />from what you keep.</h2></div><p>Claude’s built-in memory can still be useful. Your reviewed knowledge also has an independent home, under your control.</p></div>
+    <div class="architecture" aria-label="The agent uses an AI provider, reads and writes local memory files, and Git synchronizes selected commits with GitHub">
+      <div class="provider"><strong>AI provider</strong><p>The model processes the context the agent sends.</p></div>
+      <div class="connection">↑ requests and relevant context · responses ↓</div>
+      <div class="local">
+        <p class="eyebrow">Your computer</p>
+        <div class="local-grid"><div><h3>Your agent</h3><p>Claude Code, or another compatible tool.</p></div><span class="arrow" aria-hidden="true">↔</span><div class="files"><h3>Your memory files</h3><p>Knowledge · decisions · preferences · processes</p></div></div>
+        <p class="local-note">The agent reads files and proposes edits. You review what to keep.</p>
+      </div>
+      <div class="connection">↑ pull saved updates · commit &amp; push selected changes ↓</div>
+      <div class="remote"><strong>Your private GitHub repository</strong><p>A cloud copy in your account: committed files, history and access for people you invite.</p></div>
+    </div>
+    <div class="prose explanation"><p>A <strong>repository</strong> is a folder tracked by Git. A <strong>commit</strong> is a recorded set of changes; a <strong>push</strong> sends saved commits to GitHub. The agent can handle these steps for you. GitHub stores and shares the memory; it does not run the agent.</p><p>The durable reference is the content you choose to write into these files. This does not export all your Claude chats or delete Claude’s existing memory. The workflow retrieves files rather than fine-tuning a personal model; the provider’s data-use settings still apply.</p></div>
+  </section>
+
+  <section class="container section" id="memory-cycle" aria-labelledby="cycle-title">
+    <div class="section-heading"><div><p class="eyebrow">The memory cycle</p><h2 id="cycle-title">Read. Work. Review.<br />Save. Use again.</h2></div><p>Persistence comes from saving and retrieving useful information. A folder alone does not make an agent remember everything.</p></div>
+    <ol class="cycle">{cycle.map((step, i) => <li><span class="cycle-number" aria-hidden="true">0{i + 1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
+    <div class="example"><p class="eyebrow">One decision, carried forward</p><div><p><strong>Today</strong>“For the weekly report, compare Friday with the previous Friday. Save that rule and why we chose it.”</p><span aria-hidden="true">→</span><p><strong>Saved memory</strong>A reporting procedure, with the comparison rule, its reason and a source or decision date.</p><span aria-hidden="true">→</span><p><strong>Next session</strong>“Read our reporting procedure and prepare this week’s draft. Show which file you used.”</p></div></div>
+  </section>
+
+  <section class="container section" id="organization" aria-labelledby="organization-title">
+    <div class="section-heading"><div><p class="eyebrow">Give each kind of information a place</p><h2 id="organization-title">Knowledge tells it what.<br />Processes tell it how.</h2></div><p>Keep a small index, then one maintained document per subject. Update the existing reference instead of collecting competing copies.</p></div>
+    <RepoExplorer />
+    <div class="prose explanation"><p><strong>Knowledge</strong> holds facts, sources, dates and decisions. <strong>Preferences</strong> describe how you want to work. A <strong>skill</strong> is a reusable process: when to use it, its inputs, steps, checks and expected output.</p><p>Instructions tell the agent where to look and how to maintain the files. A recorded correction improves the reference for future work; the agent can still misread it or make a mistake. Test the procedure and revisit it when things change.</p></div>
+  </section>
+
+  <section class="container section ownership" id="your-control" aria-labelledby="control-title">
+    <div class="section-heading"><div><p class="eyebrow">What being in control means</p><h2 id="control-title">You can inspect it.<br />And you can leave with it.</h2></div></div>
+    <div class="rights"><article><h3>See and change it</h3><p>Open the documents in an ordinary text editor. Correct a fact, remove obsolete instructions or ask the agent to reorganize a subject.</p></article><article><h3>Keep a history</h3><p>Compare committed versions and restore an earlier state. Git records changes you commit; GitHub receives what you push.</p></article><article><h3>Choose who has access</h3><p>Keep the repository private in your own account and invite collaborators deliberately. Each person works from their own copy and synchronizes changes.</p></article><article><h3>Change your AI tool</h3><p>Keep the same documents with Claude Code, Codex or OpenCode. Verify instruction and skill discovery, tools, model access and sign-ins in the new setup.</p></article></div>
+    <div class="cloud-note prose"><h3>Ownership is not the same as offline privacy.</h3><p>Your working copy is local, GitHub is a cloud service, and a cloud model may receive relevant file contents when you use them. Check the provider and account settings for how that data is handled.</p><p>Passwords, tokens and sign-ins stay outside Git. Removing a file from the latest version does not erase earlier Git history, copies held by collaborators or provider conversations.</p></div>
+  </section>
+
+  <section class="container section" id="change-tools" aria-labelledby="tools-title">
+    <div class="section-heading"><div><p class="eyebrow">Change tools, keep the memory</p><h2 id="tools-title">The AI tool is replaceable.<br />Your files stay.</h2></div><p>Pick a tool to see what it reads. Each one needs its own sign-ins and a retrieval check; the knowledge and skills are the same files.</p></div>
+    <EngineSwap />
+  </section>
+
+  <section class="container section next" aria-labelledby="next-title"><div><p class="eyebrow">Put it into practice</p><h2 id="next-title">Start with one subject<br />worth remembering.</h2><p>The guide helps you create the workspace, save your first knowledge and verify it in a new session. Tools and automation are optional.</p></div><a class="button" href="/guide/">Build my agent <span aria-hidden="true">→</span></a></section>
+  <aside class="container sources prose" aria-label="Sources"><p>Sources: <a href="https://code.claude.com/docs/en/memory">Claude Code memory</a>, <a href="https://code.claude.com/docs/en/data-usage">Claude Code data usage</a>, <a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">Git version control</a>, <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories">GitHub repositories</a>. <a href="/faq/#sources">All product sources</a>.</p></aside>
+</Layout>
+<style>
+.intro{padding-block:56px 64px}.intro h1{font-size:clamp(42px,5.5vw,76px);margin-top:20px}.intro h1 span{color:var(--accent)}.lead{font-size:19px;max-width:760px;margin-top:28px}.section{border-top:1px solid var(--line)}.architecture{max-width:820px;margin-inline:auto;text-align:center}.provider,.remote{border:1px solid var(--line);border-radius:10px;padding:22px 28px;background:var(--white)}.provider{max-width:460px;margin-inline:auto}.provider strong,.remote strong{font-size:20px;font-weight:500}.architecture p{font-size:14px;margin-top:5px}.connection{font-size:12px;color:var(--muted);padding:18px 8px}.local{border:1px solid var(--accent);background:var(--orange-soft);padding:24px;border-radius:10px}.local>.eyebrow{text-align:left;margin:0 0 18px;color:var(--accent);font-size:11px}.local-grid{display:grid;grid-template-columns:1fr auto 1.4fr;gap:22px;align-items:center}.local-grid>div{padding:18px}.local-grid .files{background:var(--white);border:1px solid var(--line);border-radius:8px}.local h3{font-size:22px}.arrow{color:var(--accent);font-size:24px}.local .local-note{margin-top:20px;font-size:12px}.explanation{max-width:860px;margin-top:30px}.cycle{list-style:none;padding:0;margin:0;display:grid;gap:0}.cycle li{display:grid;grid-template-columns:64px 1fr;gap:20px;border-bottom:1px solid var(--line);padding:26px 0}.cycle li:first-child{padding-top:0}.cycle-number{color:var(--accent);font-size:24px;line-height:1.2}.cycle h3{margin-bottom:10px}.cycle p{max-width:820px;font-size:16px}.example{margin-top:36px;padding:28px;background:var(--orange-soft);border:1px solid var(--line);border-radius:10px}.example>div{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:22px;margin-top:18px;align-items:start}.example strong{display:block;color:var(--ink);font-weight:500;margin-bottom:8px}.example p{font-size:14px}.example span{color:var(--accent);align-self:center}.rights{display:grid;grid-template-columns:1fr 1fr;gap:20px}.rights article{padding:28px;background:var(--white);border:1px solid var(--line);border-radius:10px}.rights p{font-size:15px;margin-top:12px}.cloud-note{max-width:860px;margin-top:40px}.next{display:flex;gap:40px;align-items:center;justify-content:space-between}.next h2{margin:18px 0 24px}.next p{max-width:680px}.next .button{flex-shrink:0}.sources{padding-bottom:40px}.sources p{font-size:12px}
+@media(max-width:700px){.intro{padding-block:32px 48px}.intro h1{font-size:clamp(38px,9vw,56px)}.lead{font-size:17px}.local{padding:16px}.local-grid{grid-template-columns:1fr;gap:8px}.arrow{transform:rotate(90deg)}.connection{font-size:11px}.cycle li{grid-template-columns:36px 1fr;gap:12px}.cycle p{font-size:15px}.example{padding:22px}.example>div{grid-template-columns:1fr;gap:16px}.example span{transform:rotate(90deg);justify-self:center}.rights{grid-template-columns:1fr}.next{flex-direction:column;align-items:flex-start}}
+</style>

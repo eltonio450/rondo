@@ -1,0 +1,60 @@
+---
+import type { ShotDef } from '../data/shots';
+interface Props { shot: ShotDef }
+const { shot } = Astro.props;
+const dialogId = `shot-${shot.id}-zoom`;
+---
+{shot.src ? (
+  <figure class="shot" data-shot={shot.id}>
+    <button type="button" class="shot-frame" data-shot-open={dialogId} aria-label={`Enlarge screenshot: ${shot.alt}`}>
+      <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+      {shot.markers?.map((marker, i) => <span class="shot-marker" style={`left:${marker.x}%;top:${marker.y}%`} aria-hidden="true">{i + 1}</span>)}
+      <span class="shot-zoom" aria-hidden="true">Enlarge ↗</span>
+    </button>
+    <figcaption>
+      {shot.markers && shot.markers.length > 0 && <ol class="shot-legend">{shot.markers.map(marker => <li set:html={marker.label} />)}</ol>}
+      <p set:html={shot.caption} />
+    </figcaption>
+    <dialog id={dialogId} class="shot-dialog" aria-label={shot.alt}>
+      <form method="dialog"><button class="button secondary" type="submit">Close</button></form>
+      <img src={shot.src} alt="" width={shot.width} height={shot.height} loading="lazy" />
+    </dialog>
+  </figure>
+) : (
+  <figure class="shot shot-coming" data-shot={shot.id} data-shot-coming>
+    <div class="shot-placeholder" role="img" aria-label={`Screenshot coming: ${shot.alt}`}>
+      <span class="coming-badge">Screenshot coming</span>
+      <p>{shot.alt}</p>
+    </div>
+    <figcaption><p set:html={shot.caption} /></figcaption>
+  </figure>
+)}
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-shot-open]').forEach(button => {
+    const dialog = document.getElementById(button.dataset.shotOpen || '') as HTMLDialogElement | null;
+    if (!dialog) return;
+    button.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  });
+</script>
+<style>
+.shot{margin:26px 0;min-width:0}
+.shot-frame{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);background:var(--white);cursor:zoom-in;border-radius:4px;overflow:hidden}
+.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame:hover{border-color:var(--ink)}
+.shot-marker{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--accent);color:white;font-size:13px;font-weight:600;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+.shot-zoom{position:absolute;right:10px;bottom:10px;background:var(--ink);color:var(--paper);font-size:11px;padding:4px 9px;border-radius:3px;opacity:.85}
+.shot figcaption{margin-top:12px;font-size:13px;color:var(--muted)}
+.shot figcaption p{font-size:13px}
+.shot-legend{margin:0 0 8px;padding-left:22px;display:grid;gap:4px;color:var(--ink)}
+.shot-legend li::marker{color:var(--accent);font-weight:600}
+.shot-placeholder{border:1.5px dashed var(--line);border-radius:4px;background:repeating-linear-gradient(-45deg,transparent 0 12px,rgba(105,69,216,.035) 12px 24px);min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center}
+.coming-badge{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent);padding:3px 10px;border-radius:20px}
+.shot-placeholder p{max-width:440px;font-size:14px}
+.shot-dialog{border:0;padding:16px;max-width:min(1600px,96vw);max-height:94vh;background:var(--paper);border-radius:4px}
+.shot-dialog::backdrop{background:rgba(25,24,23,.75)}
+.shot-dialog form{display:flex;justify-content:flex-end;margin-bottom:12px}
+.shot-dialog .button{min-height:40px;padding:8px 16px}
+.shot-dialog img{display:block;max-width:100%;height:auto}
+@media(max-width:540px){.shot-marker{width:20px;height:20px;font-size:11px}.shot-zoom{display:none}.shot-placeholder{min-height:140px;padding:20px}}
+</style>

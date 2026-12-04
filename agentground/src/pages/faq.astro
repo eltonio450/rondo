@@ -1,0 +1,249 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Prompt from '../components/Prompt.astro';
+import { prompts } from '../data/prompts';
+import { tested } from '../data/test-run';
+
+interface Item { id: string; q: string; a: string }
+const items: Item[] = [
+  {
+    id: 'memory-location',
+    q: 'Where does my long-term memory live?',
+    a: `<p>In ordinary files in a folder on your computer: instructions, knowledge, decisions and processes. The guide puts that folder under Git version control and creates a private copy on GitHub, in an account you or your organization control.</p>
+<p>The files become your maintained reference, independent of any one assistant’s conversation history. A <strong>commit</strong> records selected changes locally; a <strong>push</strong> copies those commits to GitHub. Only those pushed commits are backed up there.</p>
+<p><a href="/how-it-works/">See how the memory, GitHub and agent fit together.</a></p>`,
+  },
+  {
+    id: 'ownership',
+    q: 'What does “memory you own” mean? Isn’t GitHub also cloud storage?',
+    a: `<p>Yes, GitHub is a cloud service. The difference is control over a readable, exportable set of files: you choose what goes in, who has access, what changes, and which compatible agent uses it. Your local copy remains readable without Claude or GitHub, and you can copy the repository to another host.</p>
+<p>This does <strong>not</strong> make the AI run locally. When a cloud model reads your notes, their contents may be sent to its provider as context. The provider’s data policies and your organization’s rules still apply. Owning the reference files and keeping all processing offline are separate things.</p>`,
+  },
+  {
+    id: 'remember',
+    q: 'How does the agent actually remember?',
+    a: `<p>It reads. A short instruction file tells it where the knowledge lives and how to use it. For each task, it opens the relevant notes or process, then uses that text as context.</p>
+<p>At the end, ask it to save useful, verified changes back to the right file. Review the edits and commit the ones you want to keep. Next session, ask the agent to read those files again.</p>
+<p>Existing files are not a guarantee of recall: the agent can miss a file or follow a rule poorly. Keep an index, ask which sources it used, and check important answers. This workspace also remains separate from any automatic memory a particular app maintains.</p>`,
+  },
+  {
+    id: 'chat-history',
+    q: 'Does this move all my Claude chats and memories into GitHub?',
+    a: `<p>No. The guide starts by asking Claude to draft a brief from the context available to it. You review that brief and save the parts worth keeping. You can also bring selected notes, decisions or an export you have reviewed.</p>
+<p>There is no automatic transfer of your entire chat history, no guarantee Claude can see every past conversation, and no automatic deletion of anything in your Claude account. You are building a maintained reference, not copying an account.</p>`,
+  },
+  {
+    id: 'automation',
+    q: 'Do I need to automate anything?',
+    a: `<p>No. Start with one subject you keep explaining and one process you want to preserve. The workspace is already useful when you open it occasionally to ask a question, prepare a handover or update a decision.</p>
+<p>A skill is a written process the agent can follow when asked. A schedule is a separate, optional way to run that process later. Document the method and test it before considering a schedule.</p>`,
+  },
+  {
+    id: 'cost',
+    q: 'How much does it cost? Which plans include Claude Code?',
+    a: `<p>Claude Code is included in every paid Claude plan, and shares its usage limits with chat and Cowork. The free plan doesn’t include it.</p>
+<ul>
+<li><strong>Pro</strong>: $20 a month, or $17 a month billed yearly.</li>
+<li><strong>Max</strong>: $100 or $200 a month, for more usage.</li>
+<li><strong>Team</strong>: $25 per person a month ($20 billed yearly). Premium seats: $125 ($100 billed yearly).</li>
+<li><strong>Enterprise</strong>: $20 per person a month billed yearly, 20 people minimum, plus usage.</li>
+</ul>
+<p>GitHub is free for private repositories. Codex comes with ChatGPT plans; Free and Go ($8 a month) offer limited desktop access, subject to rollout. OpenCode itself is free; model costs depend on the provider and plan you choose.</p>`,
+  },
+  {
+    id: 'no-code',
+    q: 'I can’t code. Is this really for me?',
+    a: `<p>Yes. Start with plain-text notes and instructions. You describe the context or process; the agent helps organize it into files you can read and edit. Small programs are optional.</p>
+<p>What you do need: a subject you know well, some existing context, and time to review what the agent writes. The guide explains the technical terms as you meet them.</p>`,
+  },
+  {
+    id: 'security',
+    q: 'Is my data safe?',
+    a: `<p>A private repository controls sharing; it does not make all data safe to put there.</p>
+<ul>
+<li><strong>Choose what you store.</strong> Keep passwords, access tokens and tool sign-ins out of knowledge files and Git. Ignoring a file does not remove it if it was already committed.</li>
+<li><strong>Review access.</strong> Use a private repository and check its collaborators and installed apps. Follow your company’s policy for work information.</li>
+<li><strong>Check the agent’s permissions.</strong> Approval behavior depends on its settings. A written “ask before sending” rule guides the model; it is not an enforced security boundary.</li>
+<li><strong>Consider the model provider.</strong> Relevant file content may be sent to the service running the model, even when the files are local.</li>
+</ul>`,
+  },
+  {
+    id: 'cowork',
+    q: 'How is this different from Cowork? Should I stop using Cowork?',
+    a: `<p>You can keep using it. Claude and Cowork already have memory and agentic capabilities. This guide is about organizing the knowledge and processes you want to maintain outside any one assistant’s account.</p>
+<p>Claude Code is one way to work directly with that folder: read the notes, update the playbook, review changes and save selected versions to GitHub. Another compatible agent can work from the same files. You can continue using Claude for conversations alongside this shared reference.</p>`,
+  },
+  {
+    id: 'company',
+    q: 'Does my company allow it? What should I ask IT?',
+    a: `<p>Ask four questions:</p>
+<ol>
+<li>Is Claude Code enabled on our Claude plan?</li>
+<li>Can I install Git and the GitHub CLI (GitHub’s official command-line tool)?</li>
+<li>Which information may go into a private memory repository, and should it live in my account or the company’s?</li>
+<li>Which tools may I connect (email, Drive, CRM), and with what access?</li>
+</ol>`,
+  },
+  {
+    id: 'mistakes',
+    q: 'What if the agent makes a mistake?',
+    a: `<ul>
+<li><strong>Review the source and the edit.</strong> Correct the relevant knowledge file or process, then test it again. Saving a correction makes it available; it does not guarantee perfect future behavior.</li>
+<li><strong>Record the changes you choose.</strong> Git keeps committed versions. GitHub holds the commits you have pushed, with their dates and differences.</li>
+<li><strong>Restore a recorded version.</strong> Ask the agent to inspect the history and revert a specific change. Check the result before saving it. This restores files, not external actions such as a sent email.</li>
+</ul>
+<p>If you prefer clicking, GitHub Desktop can revert a commit by creating a new commit that reverses its changes. Review it, then push it to update GitHub.</p>`,
+  },
+  {
+    id: 'computer-off',
+    q: 'Is my memory still there when my computer is off?',
+    a: `<p>Yes. Saved files remain on disk, and the commits you pushed remain in your private GitHub repository. Nothing needs to keep running to preserve them.</p>
+<p>If you later add automation, a scheduled task <strong>on your computer</strong> needs the Claude app open and the computer awake and online. Runs may start several minutes after the chosen time. The documented Scheduled workflow catches up once on startup or wake for the latest missed run within the past seven days.</p>
+<p>In the Mac app we inspected, local scheduling is under <strong>More navigation items → Routines → New routine → Local</strong>. Other versions show <strong>Scheduled → New task</strong> with an <strong>Only on this computer</strong> option. See <a href="/guide/#schedule">Run a skill on a schedule</a> in the guide.</p>
+<p>A Claude Code scheduled task <strong>in the cloud</strong> can run when your computer is off. For this workspace, it needs access to your GitHub copy and any required connectors. Recurring schedules have a minimum interval of one hour; API and GitHub events can also trigger runs. Cloud scheduled tasks are still in research preview and can’t use sign-ins that live only on your computer.</p>`,
+  },
+  {
+    id: 'tested',
+    q: 'How was this guide tested?',
+    a: `<p>${tested.summary}</p>
+<ul>${tested.sections.map(section => `<li><a href="/guide/#${section.id}"><strong>${section.label}</strong></a>: ${section.note}</li>`).join('')}</ul>
+<p>The screenshots are real captures from that test, not mock-ups. Where a step has not been tested, we say so here rather than in the guide.</p>`,
+  },
+  {
+    id: 'platforms',
+    q: 'Mac or Windows?',
+    a: `<p>Both. The Claude desktop app runs on macOS 13 or later (Intel and Apple chips) and Windows 10 or later. A Linux version is in beta.</p>
+<p>The original test run used a Mac. Windows app screens and skill-folder links have not been tested; the tool-switching prompt includes a compatibility check.</p>`,
+  },
+  {
+    id: 'chatgpt',
+    q: 'I prefer ChatGPT. Can I use Codex?',
+    a: `<p>Yes, from the start or later. Codex is part of the ChatGPT desktop app (Mac, Windows, Linux): choose Codex and open your memory folder. It reads <code>AGENTS.md</code> and finds skills in <code>.agents/skills</code>, which the guide sets up. Ask it to read the relevant knowledge files too.</p>
+<p>You sign in with your ChatGPT account. Codex is included in Plus ($20 a month) and above. Free and Go offer limited desktop access, subject to rollout. We tested the shared files and skills with the Codex CLI; the complete desktop walkthrough has not been tested.</p>`,
+  },
+  {
+    id: 'why-claude-code',
+    q: 'Then why start with Claude Code?',
+    a: `<p>Because this guide starts with people who already use Claude. You can ask it to summarize the context available in your conversation, review the result, then choose Code in the desktop app and open a folder.</p>
+<p>It is a starting point, not a requirement for your memory. The files stay readable and portable; another tool may need its own instructions adapter, permissions and connections.</p>`,
+  },
+  {
+    id: 'mix-models',
+    q: 'Can I mix tools, or pick a different model per task?',
+    a: `<p>Yes. The knowledge and processes are plain text. Compatible agents can read them, and two people can use different tools with the same repository. Each person pulls the latest changes before working; overlapping edits may need to be reconciled.</p>
+<p>OpenCode lets you choose models from many providers. Its documented OpenAI sign-in supports ChatGPT Plus or Pro. Anthropic does not permit Claude Pro or Max subscription access through third-party apps; use separately billed API access for Anthropic models.</p>
+<p>Free-model availability and data policies vary. Some OpenCode-hosted free models use submitted data for improvement; others state that they do not. Check the selected model’s current terms and your organization’s policy before sending work information.</p>
+<p>What doesn’t transfer just by copying the repository: conversation history, app-specific automatic memory, tool sign-ins, permissions and scheduled tasks. Check that the new agent finds your instructions and skills, and ask it to cite the knowledge files it used.</p>`,
+  },
+];
+
+const sources = [
+  { group: 'Anthropic', links: [
+    ['Claude Code desktop: quickstart', 'https://code.claude.com/docs/en/desktop-quickstart'],
+    ['Claude Code desktop: reference', 'https://code.claude.com/docs/en/desktop'],
+    ['Scheduled tasks on your computer', 'https://code.claude.com/docs/en/desktop-scheduled-tasks'],
+    ['Scheduled tasks in the cloud', 'https://code.claude.com/docs/en/routines'],
+    ['Instructions files (CLAUDE.md, AGENTS.md)', 'https://code.claude.com/docs/en/memory'],
+    ['Data usage', 'https://code.claude.com/docs/en/data-usage'],
+    ['Skills', 'https://code.claude.com/docs/en/skills'],
+    ['Permission modes', 'https://code.claude.com/docs/en/permission-modes'],
+    ['Connectors in Claude Code', 'https://code.claude.com/docs/en/mcp'],
+    ['Subscription authentication and third-party apps', 'https://code.claude.com/docs/en/legal-and-compliance'],
+    ['Pricing', 'https://claude.com/pricing'],
+    ['Installing the desktop app', 'https://support.claude.com/en/articles/10065433-installing-claude-desktop'],
+    ['Cowork is now Claude', 'https://claude.com/resources/articles/cowork-is-now-claude'],
+  ]},
+  { group: 'OpenAI', links: [
+    ['ChatGPT desktop app and Codex', 'https://learn.chatgpt.com/docs/app'],
+    ['Codex pricing', 'https://learn.chatgpt.com/docs/pricing'],
+    ['AGENTS.md in Codex', 'https://learn.chatgpt.com/docs/agent-configuration/agents-md'],
+    ['Skills in Codex', 'https://learn.chatgpt.com/docs/build-skills'],
+    ['Import from Claude Code', 'https://learn.chatgpt.com/docs/import'],
+  ]},
+  { group: 'OpenCode', links: [
+    ['Documentation', 'https://opencode.ai/v2/docs'],
+    ['Instructions (AGENTS.md)', 'https://opencode.ai/v2/docs/instructions'],
+    ['Skills', 'https://opencode.ai/v2/docs/skills'],
+    ['Model providers', 'https://opencode.ai/docs/providers'],
+    ['Hosted models: availability and privacy', 'https://opencode.ai/docs/zen'],
+  ]},
+  { group: 'GitHub', links: [
+    ['About repositories', 'https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories'],
+    ['GitHub plans', 'https://docs.github.com/en/get-started/learning-about-github/githubs-plans'],
+    ['Signing in with the GitHub CLI', 'https://cli.github.com/manual/gh_auth_login'],
+    ['Inviting collaborators', 'https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-access-to-your-personal-repositories/inviting-collaborators-to-a-personal-repository'],
+    ['Undoing a change in GitHub Desktop', 'https://docs.github.com/en/desktop/managing-commits/reverting-a-commit-in-github-desktop'],
+  ]},
+];
+---
+<Layout title="Memory, ownership and portability FAQ — Agentground" description="Where your AI memory lives, what you control, how agents read it, what reaches model providers, and what carries across Claude Code, Codex and OpenCode.">
+  <header class="container faq-intro">
+    <p class="eyebrow">FAQ</p>
+    <h1>Questions,<br /><span>short answers.</span></h1>
+    <p class="lead">Where your memory lives, how it stays useful, and what you control. Product details checked against official documentation on 20 October 2026. Prices in US dollars, before tax.</p>
+  </header>
+  <div class="container faq">
+    {items.map(item => (
+      <details class="faq-item" id={item.id}>
+        <summary><h2>{item.q}</h2><span class="faq-toggle" aria-hidden="true"></span></summary>
+        <div class="faq-answer" set:html={item.a} />
+      </details>
+    ))}
+    <section class="faq-block" id="stuck" aria-labelledby="stuck-title">
+      <h2 id="stuck-title">I’m stuck.</h2>
+      <p>Paste this in Claude Code, or in Claude chat if Claude Code won’t open. Add a screenshot or the error message.</p>
+      <Prompt prompt={prompts.unblock} />
+    </section>
+    <section class="faq-block" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources.</h2>
+      <p>Official pages, read on 20 October 2026. Products change often: when a page here disagrees with them, they are right.</p>
+      <div class="sources">
+        {sources.map(group => (
+          <div><h3>{group.group}</h3><ul>{group.links.map(([label, url]) => <li><a href={url}>{label}</a></li>)}</ul></div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+<script>
+  // Open the question targeted by the URL hash, e.g. /faq/#cost.
+  function openFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target instanceof HTMLDetailsElement) { target.open = true; target.scrollIntoView(); }
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+</script>
+<style>
+.faq-intro{padding-block:56px 40px}
+.faq-intro h1{font-size:clamp(44px,5.4vw,76px);margin:20px 0 24px}.faq-intro h1 span{color:var(--accent)}
+.lead{font-size:18px;max-width:680px;line-height:1.7}
+.faq{padding-bottom:88px}
+.faq-item{border-top:1px solid var(--line)}
+.faq-item:last-of-type{border-bottom:1px solid var(--line)}
+.faq-item summary{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;cursor:pointer;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.faq-item h2{font-size:clamp(20px,2.2vw,26px);font-weight:500;letter-spacing:-.02em}
+.faq-toggle{position:relative;width:18px;height:18px;flex-shrink:0}
+.faq-toggle::before,.faq-toggle::after{content:'';position:absolute;left:0;top:8px;width:18px;height:1.5px;background:var(--ink);transition:transform .2s}
+.faq-toggle::after{transform:rotate(90deg)}
+.faq-item[open] .faq-toggle::after{transform:rotate(0)}
+.faq-answer{padding:0 0 30px;max-width:740px;font-size:16px;line-height:1.75}
+.faq-answer :global(p+p),.faq-answer :global(p+ul),.faq-answer :global(ul+p),.faq-answer :global(p+ol){margin-top:14px}
+.faq-answer :global(ul),.faq-answer :global(ol){padding-left:20px;display:grid;gap:8px;margin:0}
+.faq-answer :global(li::marker){color:var(--accent)}
+.faq-answer :global(strong){font-weight:500;color:var(--ink)}
+.faq-answer :global(code){background:var(--surface);padding:1px 5px;border-radius:2px}
+.faq-answer :global(a){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.faq-block{padding-top:64px}
+.faq-block h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:14px}
+.faq-block>p{max-width:700px}
+.sources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:28px}
+.sources h3{font-size:14px;font-weight:500;margin-bottom:10px}
+.sources ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sources a{font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+@media(max-width:900px){.sources{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.faq-intro{padding-block:32px 24px}.sources{grid-template-columns:1fr}.faq-item summary{padding:20px 0}}
+</style>

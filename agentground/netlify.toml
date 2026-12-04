@@ -1,0 +1,36 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Legacy pages replaced by the guide and FAQ. /how-it-works/ is a page again.
+
+[[redirects]]
+  from = "/build/"
+  to = "/guide/"
+  status = 301
+
+[[redirects]]
+  from = "/go-further/"
+  to = "/guide/#go-further"
+  status = 301
+
+[[redirects]]
+  from = "/handbook/"
+  to = "/faq/"
+  status = 301

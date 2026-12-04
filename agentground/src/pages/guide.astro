@@ -1,0 +1,369 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Step from '../components/Step.astro';
+import Prompt from '../components/Prompt.astro';
+import Shot from '../components/Shot.astro';
+import Checklist from '../components/Checklist.astro';
+import { steps, extras } from '../data/guide';
+import { prompts } from '../data/prompts';
+import { shots } from '../data/shots';
+import { engines } from '../data/engines';
+
+const [brief, create, backup, firstTask] = steps;
+const [connect, schedule, share, otherTool] = extras;
+---
+<Layout title="The guide: from Claude to your own agent — Agentground" description="Four steps, about 45 minutes: turn what Claude knows about your work into an agent with its own memory, in files you own, with a private GitHub backup.">
+  <header class="container guide-intro">
+    <p class="eyebrow">The guide</p>
+    <h1>Build your own agent.<br /><span>Starting with Claude.</span></h1>
+    <p class="lead">In about 45 minutes, you get an agent that knows your work: your context, your decisions and your way of doing things. It all lives in a folder you own, with a private backup on GitHub.</p>
+    <nav class="step-nav" aria-label="Steps of the guide">
+      <ol>{steps.map(step => <li><a href={`#${step.id}`}><span>{step.badge}</span>{step.short}</a></li>)}</ol>
+      <a class="nav-extra" href="#go-further">Go further (optional)</a>
+    </nav>
+
+    <div class="before" id="before">
+      <div class="need">
+        <h2 class="box-title">What you need</h2>
+        <ul>
+          <li><strong>A paid Claude plan:</strong> Pro ($20 a month, or $17 billed yearly), Max, Team or Enterprise. The free plan doesn’t include Claude Code.</li>
+          <li><strong>The Claude desktop app</strong> for Mac or Windows: <a href="https://claude.com/download">claude.com/download</a>.</li>
+          <li><strong>A free GitHub account:</strong> <a href="https://github.com/signup">github.com/signup</a>.</li>
+        </ul>
+        <p>On a work computer, check that your company allows these tools. <a href="/faq/#company">What to ask your IT team</a>.</p>
+      </div>
+      <div class="rule" role="note" aria-labelledby="rule-title">
+        <h2 class="box-title" id="rule-title">One safety rule</h2>
+        <p><strong>Never paste a password, key or token into a chat.</strong> Sign-ins always happen in your browser. If it happens by mistake, change that password right away.</p>
+      </div>
+    </div>
+
+    <dl class="words" aria-label="Four words used in this guide">
+      <div><dt>Claude Code</dt><dd>The mode of the Claude app that works in a folder on your computer. It reads and edits files there, and asks before running commands.</dd></div>
+      <div><dt>Agent folder</dt><dd>The folder that holds your agent’s memory: ordinary text files you can open and edit.</dd></div>
+      <div><dt>Skill</dt><dd>A process written down: when to use it, the steps, the checks and the expected result.</dd></div>
+      <div><dt>GitHub</dt><dd>Keeps a private online copy of your folder, with every saved version. You choose who can see it.</dd></div>
+    </dl>
+  </header>
+
+  <div class="container guide">
+    <Step step={brief} goal="Ask Claude what it knows about your work, then fix what is wrong.">
+      <p class="step-text">Paste this into a normal Claude chat. Claude drafts a brief from what it can see: this chat, its memory of you and your projects. It is a starting point, not an export of all your conversations.</p>
+      <Prompt prompt={prompts.brief} />
+      <Shot shot={shots.brief} />
+      <Checklist items={[
+        'A block titled <strong>Agent brief</strong>: your role, decisions, preferences and recurring tasks.',
+        'Sources and dates where Claude has them, and doubts marked.',
+        'Nothing secret: no passwords, no confidential figures.',
+      ]} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>Claude says it doesn’t know me.</dt><dd>Answer its questions briefly. A short, accurate brief is enough: your agent learns more with each task.</dd>
+          <dt>Part of the brief is wrong.</dt><dd>Tell Claude what to fix, or edit the text yourself before copying it.</dd>
+          <dt>I prefer ChatGPT.</dt><dd>You can follow this guide with Codex, in the ChatGPT desktop app. See <a href="#other-tool">Use another AI tool</a>.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <Step step={create} goal="Open an empty folder in Claude Code and turn your brief into memory files.">
+      <ol class="how">
+        <li>Create an empty folder called <code>my-agent</code>, for example in Documents. Not in iCloud, OneDrive or Dropbox: GitHub handles the backup in step 3.</li>
+        <li>In the Claude desktop app, click <strong>Code</strong> at the top of the sidebar.</li>
+        <li>Below the message box, check that <strong>This computer</strong> is selected. Click the folder button, then <strong>Open folder…</strong>, and pick <code>my-agent</code>.</li>
+        <li>Claude asks whether you trust this folder. It’s yours and it’s empty: click <strong>Trust workspace</strong>.</li>
+        <li>Copy the prompt below, replace <mark>[paste your Agent brief]</mark> with your brief, paste it into the message box and press Enter.</li>
+      </ol>
+      <div class="shot-pair">
+        <Shot shot={shots.codeTab} />
+        <Shot shot={shots.folder} />
+      </div>
+      <Shot shot={shots.pasteBar} />
+      <Prompt prompt={prompts.create} />
+      <h3 class="sub">When Claude Code asks permission</h3>
+      <p class="step-text">Before running a command, Claude Code asks you. Read what it wants to do and why. Allow it if it matches this step. If you don’t understand, deny it and ask “why do you need this?”.</p>
+      <Shot shot={shots.permission} />
+      <Checklist items={[
+        'A list of new files: <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>README.md</code>, <code>knowledge/</code> and <code>skills/</code>.',
+        'One plain sentence explaining each file.',
+        'In <code>AGENTS.md</code>, rules and preferences you recognize as yours.',
+      ]} />
+      <h3 class="sub">What’s in your folder</h3>
+      <dl class="files">
+        <div><dt><code>AGENTS.md</code></dt><dd>Your rules, your preferences, and an index of the other files.</dd></div>
+        <div><dt><code>CLAUDE.md</code></dt><dd>One line that sends Claude Code to <code>AGENTS.md</code>.</dd></div>
+        <div><dt><code>knowledge/</code></dt><dd>Facts and decisions, each with its source and date, plus a list of open questions.</dd></div>
+        <div><dt><code>skills/</code></dt><dd>Your processes, one folder per skill.</dd></div>
+      </dl>
+      <p class="step-text">These are ordinary text files. Open them in any editor and change what you want: your agent reads them again at the start of each task.</p>
+      <Shot shot={shots.tree} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>I don’t see Code.</dt><dd>Expand the sidebar. Still missing? Update the app (Claude menu, Check for updates) and check that your plan includes Claude Code. On Team or Enterprise, ask your Claude administrator.</dd>
+          <dt>My screen looks different.</dt><dd>Some versions say <strong>Local</strong> instead of <strong>This computer</strong>. In older versions, the folder button sits just above the message box.</dd>
+          <dt>It asks permission for every file.</dt><dd>In the mode menu next to the message box, choose <strong>Accept edits</strong>. Claude Code can then edit files in this folder without asking each time; commands still need your approval.</dd>
+          <dt>I’m on Windows.</dt><dd>Same steps. If links between folders fail, Claude Code tells you and suggests another way. Step 3 installs Git if it is missing.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <Step step={backup} goal="Keep a private copy online, with every saved version.">
+      <p class="step-text">If your computer breaks, your agent’s memory is safe. You can see every change and go back to an earlier version. Claude Code does the technical part; you only sign in.</p>
+      <Prompt prompt={prompts.backup} />
+      <h3 class="sub">Signing in to GitHub</h3>
+      <p class="step-text">Claude Code opens a GitHub page in your browser and shows a short code. Check that the two codes match, then click <strong>Authorize</strong>. You never type a password in the chat.</p>
+      <div class="shot-pair">
+        <Shot shot={shots.githubLogin} />
+        <Shot shot={shots.githubRepo} />
+      </div>
+      <Checklist items={[
+        'A GitHub link to your repository, marked <strong>Private</strong>.',
+        'Your files visible on GitHub.',
+        'A <strong>Saving changes</strong> section at the end of <code>AGENTS.md</code>.',
+      ]} />
+      <h3 class="sub">Every saved version</h3>
+      <p class="step-text">Each time Claude Code saves your changes, GitHub keeps a version. To undo one, ask: “Restore the previous version of [file], keep my other changes, and show me before saving.”</p>
+      <Shot shot={shots.history} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>Installing needs an administrator password I don’t have.</dt><dd>Ask your IT team to install Git and the GitHub CLI. Both are free and official. Then type “continue”.</dd>
+          <dt>The GitHub page asks for a code.</dt><dd>Copy the code shown in Claude Code, paste it on the GitHub page, then click <strong>Authorize</strong>.</dd>
+          <dt>I pasted a password in the chat by mistake.</dt><dd>Change that password now. Then ask Claude Code to check its files and remove any copy. Deleting the text does not erase it from the chat or from saved versions: changing the password is what protects you.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <Step step={firstTask} goal="Work on one real case together, save what your agent learned, then check that a new session remembers.">
+      <p class="step-text">Pick a task you know well and do often: a supplier review, a meeting prep, a weekly report.</p>
+      <ol class="loop" aria-label="The memory loop">
+        <li><strong>Work</strong><span>Your agent reads its files, then does the task with you.</span></li>
+        <li><strong>Save</strong><span>You approve what is worth keeping. It updates the files and GitHub.</span></li>
+        <li><strong>Check</strong><span>A new session, with no chat history, finds what you saved.</span></li>
+      </ol>
+      <Prompt prompt={prompts.firstTask} />
+      <p class="step-text">A correction you type in the chat is forgotten when the session ends, unless it is saved. When something is worth keeping, say “save this”, then check the change.</p>
+      <Shot shot={shots.skill} />
+      <h3 class="sub">The test: a new session</h3>
+      <p class="step-text">Click <strong>New session</strong>, still on <code>my-agent</code>. This session has none of your earlier chat: it only has your files. Paste:</p>
+      <Prompt prompt={prompts.recall} />
+      <aside class="works" aria-labelledby="works-title">
+        <h3 id="works-title">It works if…</h3>
+        <ul>
+          <li>it names the files it read;</li>
+          <li>it gives your saved decision, with its source;</li>
+          <li>it follows your skill without asking you to explain it again.</li>
+        </ul>
+        <p>If it misses something, ask which files it read, then ask it to fix the index in <code>AGENTS.md</code>. Try again in a new session.</p>
+      </aside>
+      <Checklist items={[
+        'A result you would accept from a colleague.',
+        'New or updated files in <code>knowledge/</code> and <code>skills/</code>, visible on GitHub.',
+        'In a new session: your decision found with its file, and the skill followed on a small made-up example.',
+      ]} />
+      <p class="step-text">See a <a href="/examples/#real-skill">complete skill file from our test</a>.</p>
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>It can’t find what I saved.</dt><dd>Ask which files it read. Then ask it to add the missing file to the index in <code>AGENTS.md</code>, save, and try again in a new session.</dd>
+          <dt>The result changes from one run to the next.</dt><dd>Make the skill’s inputs and checks more precise. For calculations, ask for a small script: it gives the same result every time. AI judgment still needs your review.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <section class="done" aria-labelledby="done-title">
+      <p class="eyebrow">You’re done</p>
+      <h2 id="done-title">Your agent is ready.</h2>
+      <ul>
+        <li><strong>Each time you work:</strong> open Code on <code>my-agent</code> and give it a task. When something is worth keeping, say “save this”.</li>
+        <li><strong>Every few weeks:</strong> ask it to review <code>knowledge/</code> and remove what is outdated.</li>
+      </ul>
+    </section>
+
+    <section class="go-further" id="go-further" aria-labelledby="go-further-title">
+      <p class="eyebrow">Go further</p>
+      <h2 id="go-further-title">Optional, in any order.</h2>
+      <ul class="extra-nav">{extras.map(extra => <li><a href={`#${extra.id}`}><span>{extra.badge}</span><strong>{extra.title}</strong><em>{extra.summary}</em></a></li>)}</ul>
+    </section>
+
+    <Step step={connect} kicker="Optional" goal="Let your agent read your email, Drive or CRM when a task needs it.">
+      <p class="step-text">Skip this until a real task needs it. Reading a source doesn’t mean copying it: your agent keeps only the facts you approve, with their source.</p>
+      <Prompt prompt={prompts.connect} />
+      <aside class="works" aria-labelledby="consent-title">
+        <h3 id="consent-title">Before you click Allow</h3>
+        <ul>
+          <li>Is it the right service, and the right account?</li>
+          <li>Is it the app Claude Code told you about?</li>
+          <li>Does it ask only for what the task needs? For reading, read-only access is enough.</li>
+        </ul>
+        <p>If anything looks wrong, cancel and ask Claude Code why.</p>
+      </aside>
+      <Checklist items={[
+        'A small read-only result, such as the subjects of your five latest emails.',
+        'A new skill for this source, for example <code>skills/mail/SKILL.md</code>.',
+        'No password or key in the chat, nor in your files.',
+      ]} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>My company blocks the sign-in.</dt><dd>That is an IT decision: ask them (see the <a href="/faq/#company">FAQ</a>). Meanwhile, use files or public data.</dd>
+          <dt>The agent wants a password or a key in the chat.</dt><dd>Refuse. Ask for a sign-in in the browser instead.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <Step step={schedule} kicker="Optional" goal="Run a skill automatically, for example every Monday morning.">
+      <p class="step-text">Only for a skill you have already run by hand and checked. A local routine runs while your computer is on and the Claude app is open.</p>
+      <Prompt prompt={prompts.automate} />
+      <p class="step-text">You can also set it up by hand: in the sidebar, open <strong>Routines</strong> → <strong>New routine</strong> → <strong>Local</strong>. Fill in the name and instructions, pick <code>my-agent</code>, choose the schedule, save, then click <strong>Run now</strong> once to test it.</p>
+      <Shot shot={shots.schedule} />
+      <Checklist items={[
+        'The routine appears under <strong>Routines</strong>, with the right schedule.',
+        'One test run checked. The first scheduled run is still worth watching.',
+        'You know where to pause it (the switch on the routine) and how to delete it.',
+      ]} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>I don’t see Routines.</dt><dd>Look under <strong>More navigation items</strong> in the sidebar. Some versions call it <strong>Scheduled</strong> → <strong>New task</strong>: turn on <strong>Only on this computer</strong> under <strong>Advanced settings</strong>.</dd>
+          <dt>It didn’t run.</dt><dd>Check that the routine is on, the app is open and the computer is awake and online. Runs can start a few minutes late. Open its run history to see what happened.</dd>
+          <dt>A run is waiting for me.</dt><dd>Open it and read the permission it asks for. Approve only if it fits the skill.</dd>
+          <dt>I want it to run when my computer is off.</dt><dd>Ask Claude Code for a cloud routine. It runs from your GitHub copy, at most once an hour, and is still in research preview.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <Step step={share} kicker="Optional" goal="Give a colleague your knowledge and skills, not your private notes.">
+      <p class="step-text">Your colleague gets their own copy and uses their own sign-ins. Careful: GitHub keeps old versions, so removing a private note today doesn’t remove it from the history. If in doubt, the prompt creates a clean, separate repository.</p>
+      <Prompt prompt={prompts.share} />
+      <Checklist items={[
+        'A clear list of what is shared and what stays private.',
+        'A <code>README.md</code> explaining how to install it, without a terminal.',
+        'Your colleague received a GitHub invitation by email.',
+      ]} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>My colleague has no GitHub account.</dt><dd>They create a free one and send you their username.</dd>
+          <dt>We both changed the same file.</dt><dd>Ask your agent to combine both versions and show you any conflict before saving. It is not live co-editing: each person saves in turn.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <Step step={otherTool} kicker="Optional" goal="Use the same memory with Codex or OpenCode.">
+      <p class="step-text">Your memory is ordinary files, so another AI tool can read it once it knows where to look. It brings your knowledge and skills, not your chat history, sign-ins or routines.</p>
+      <ul class="engine-list">{engines.map(engine => <li><strong>{engine.name}</strong> <span>({engine.by})</span> <span set:html={engine.reads} /></li>)}</ul>
+      <p class="step-text">First, in Claude Code:</p>
+      <Prompt prompt={prompts.prepareEngine} />
+      <p class="step-text">Then open <code>my-agent</code> in the other tool and paste:</p>
+      <Prompt prompt={prompts.findYourself} />
+      <div class="two-ways">
+        <div><p class="way-label">With a ChatGPT account</p><h3>Codex</h3><p>A mode of the ChatGPT desktop app, for Mac, Windows and Linux. Choose Codex, then open your folder. Included with ChatGPT Plus and above.</p></div>
+        <div><p class="way-label">With the model of your choice</p><h3>OpenCode</h3><p>A free, open source app. Sign in with ChatGPT Plus or Pro, or another provider. A Claude subscription doesn’t work there: Claude models need separately billed API access.</p></div>
+      </div>
+      <Checklist items={[
+        'The other tool finds a saved preference and decision, and names their files.',
+        'It follows one skill, and the result passes the skill’s checks.',
+        'Any fix is saved to GitHub.',
+      ]} />
+      <details class="stuck"><summary>If you’re stuck</summary>
+        <dl>
+          <dt>The other tool doesn’t find the skills.</dt><dd>On Windows, the skill links may arrive as plain files. Paste the second prompt anyway: it finds the problem and fixes it.</dd>
+          <dt>It asks which model to use.</dt><dd>In OpenCode, choose a model your account supports. Check its data policy before sending work information: free models have different terms.</dd>
+        </dl>
+      </details>
+    </Step>
+
+    <section class="after" id="stuck" aria-labelledby="stuck-title">
+      <h2 id="stuck-title">Stuck anywhere?</h2>
+      <p class="step-text">Paste this, with a screenshot or the error message.</p>
+      <Prompt prompt={prompts.unblock} />
+      <p class="step-text tested-link">Screenshots come from a test with a fictional company. <a href="/faq/#tested">How we tested this guide</a> · <a href="/how-it-works/">How it works</a></p>
+    </section>
+  </div>
+</Layout>
+<style>
+.guide-intro{padding-block:56px 32px}
+.guide-intro h1{font-size:clamp(44px,5.4vw,76px);margin:20px 0 24px}.guide-intro h1 span{color:var(--accent)}
+.lead{font-size:19px;max-width:680px;line-height:1.7;color:var(--ink)}
+.step-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:32px}
+.step-nav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.step-nav a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);padding:7px 14px 7px 8px;border-radius:30px;font-size:13px;background:var(--white)}
+.step-nav a:hover{border-color:var(--ink)}
+.step-nav a span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:11px;font-weight:500}
+.step-nav .nav-extra{padding-left:14px;color:var(--muted);border-style:dashed}
+.before{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:40px}
+.before>div{padding:22px 24px;border:1px solid var(--line);background:var(--white);border-radius:6px}
+.box-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--ink);line-height:1.6}
+.need ul{margin:12px 0 0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+.need li::marker{color:var(--accent)}
+.need strong,.rule strong{color:var(--ink);font-weight:500}
+.need p{font-size:13px;margin-top:12px}
+.need a,.rule a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.before .rule{border-color:var(--accent);background:var(--orange-soft)}
+.rule .box-title{color:var(--accent)}
+.rule p{font-size:15px;margin-top:12px;line-height:1.65}
+.words{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:32px 0 0;border-block:1px solid var(--line)}
+.words div{padding:18px 20px 18px 0}
+.words div+div{padding-left:20px;border-left:1px solid var(--line)}
+.words dt{font-size:14px;font-weight:500}
+.words dd{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
+.how{margin:22px 0 0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.7;max-width:720px}
+.how li::marker{color:var(--accent);font-weight:500}
+.how mark{background:#e4dcfb;color:var(--ink);padding:0 3px;border-radius:2px;font-size:14px}
+.sub{font-size:20px;margin:34px 0 0}
+.shot-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.shot-pair :global(.shot){margin-bottom:0}
+.files{margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px}
+.files div{padding:14px 16px;border:1px solid var(--line);background:var(--white);border-radius:4px}
+.files dt{font-size:14px}
+.files dd{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.files code,.done code{background:var(--surface);padding:1px 5px;border-radius:2px}
+.loop{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:720px;border:1px solid var(--line);background:var(--white);counter-reset:loop}
+.loop li{padding:16px 18px;counter-increment:loop;position:relative}
+.loop li+li{border-left:1px solid var(--line)}
+.loop strong{display:block;font-weight:500;font-size:16px;color:var(--ink)}
+.loop strong::before{content:counter(loop) '. ';color:var(--accent)}
+.loop span{display:block;font-size:14px;line-height:1.6;color:var(--muted);margin-top:4px}
+.works{margin:26px 0;padding:22px 24px;border:1px solid var(--accent);border-radius:6px;background:var(--orange-soft);max-width:720px}
+.works h3{font-size:18px;margin:0 0 10px}
+.works ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px;color:var(--ink)}
+.works li::marker{color:var(--accent)}
+.works p{margin-top:12px;font-size:14px}
+.works code{background:var(--white);padding:1px 5px;border-radius:2px}
+.stuck{margin-top:14px;padding:0;border:1px solid var(--line);background:var(--white)}
+.stuck summary{cursor:pointer;padding:14px 18px;font-size:14px;font-weight:500}
+.stuck summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stuck dl{margin:0;padding:0 18px 16px;display:grid;gap:4px}
+.stuck dt{font-size:14px;color:var(--ink);margin-top:8px}
+.stuck dd{margin:0;font-size:14px;line-height:1.65;color:var(--muted)}
+.stuck a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.done{margin:8px 0 0;padding:40px;border-radius:10px;background:var(--ink);color:var(--paper)}
+.done .eyebrow{color:#b7a6f2}
+.done h2{font-size:clamp(30px,3.4vw,42px);margin:12px 0 18px;color:var(--paper)}
+.done ul{margin:0;padding-left:18px;display:grid;gap:8px;max-width:720px}
+.done li{color:#d9d6ce;font-size:16px;line-height:1.7}
+.done li::marker{color:#b7a6f2}
+.done strong{color:var(--paper);font-weight:500}
+.done code{background:rgba(255,255,255,.12);color:var(--paper)}
+.go-further{padding-block:72px 8px}
+.go-further h2{font-size:clamp(30px,3.4vw,42px);margin-top:14px}
+.extra-nav{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.extra-nav a{display:grid;gap:6px;height:100%;padding:18px;border:1px dashed var(--line);background:var(--white);border-radius:6px}
+.extra-nav a:hover{border-color:var(--ink);border-style:solid}
+.extra-nav span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--ink);font-size:12px;font-weight:500}
+.extra-nav strong{font-weight:500;font-size:15px;line-height:1.35}
+.extra-nav em{font-size:13px;color:var(--muted);line-height:1.5}
+.two-ways{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:24px;border:1px solid var(--line);background:var(--white)}
+.two-ways>div{padding:20px 22px}
+.two-ways>div+div{border-left:1px solid var(--line)}
+.two-ways h3{font-size:20px;margin:6px 0 8px}
+.two-ways p:not(.way-label){font-size:14px;line-height:1.65}
+.way-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:500}
+.engine-list{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:720px}
+.engine-list li{font-size:14px;line-height:1.65;padding:12px 16px;background:var(--white);border:1px solid var(--line)}
+.engine-list strong{font-weight:500;color:var(--ink)}
+.engine-list :global(code){background:var(--surface);padding:1px 5px;border-radius:2px}
+.after{padding-block:64px 88px;border-top:1px solid var(--ink)}
+.after h2{font-size:clamp(30px,3.4vw,42px)}
+.after .step-text{max-width:820px;margin-top:12px}
+#stuck :global([data-prompt]){max-width:820px}
+.tested-link{font-size:13px}
+.tested-link a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.words{grid-template-columns:1fr 1fr}.words div:nth-child(3){padding-left:0;border-left:0}.words div:nth-child(n+3){border-top:1px solid var(--line)}.before{grid-template-columns:1fr}.extra-nav{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.guide-intro{padding-block:32px 16px}.lead{font-size:17px}.words{grid-template-columns:1fr}.words div,.words div+div{padding:14px 0;border-left:0}.words div+div{border-top:1px solid var(--line)}.two-ways,.shot-pair,.files,.loop,.extra-nav{grid-template-columns:1fr}.two-ways>div+div{border-left:0;border-top:1px solid var(--line)}.loop li+li{border-left:0;border-top:1px solid var(--line)}.done{padding:28px 22px}.before>div{padding:18px}}
+</style>

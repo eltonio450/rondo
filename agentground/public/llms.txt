@@ -1,0 +1,34 @@
+# Agentground
+
+> An English guide for Claude users who want to build their own agent, with long-term memory they control: organize your knowledge, decisions and work processes in readable files, keep a versioned copy in your own private GitHub repository, and reuse them with compatible AI tools.
+
+Agentground teaches a workflow; it does not host users' memory or provide an agent service. The guide has four core steps of about 45 minutes in total: write a brief in Claude chat, create the workspace files in Claude Code, back them up to a private GitHub repository, then do a real task and check fresh-session retrieval. Connecting a source, scheduling a skill, sharing with a colleague and using another AI tool are optional extras. The lasting asset is the user's workspace of ordinary files, independent of a particular chat account. Automation is an optional use of that memory.
+
+The memory has three main parts: instructions in `AGENTS.md`, facts and decisions in `knowledge/`, and reusable procedures in `skills/`. A `CLAUDE.md` adapter and each tool's supported discovery locations help tools find the same canonical content. Scripts are optional for steps that need repeatable execution.
+
+The lifecycle is explicit:
+
+1. Read the relevant saved context at the start of a task.
+2. Review the result, correct mistakes and decide what is worth retaining.
+3. Save those facts, decisions or process improvements in the appropriate files.
+4. Review the changes, commit only the intended files and push to the private repository. Pull and reconcile shared changes before continuing work.
+5. Reopen the workspace in a fresh session and verify that the agent retrieves and uses the saved information.
+
+Knowledge is kept as user-controlled files on the computer, with committed and pushed versions on GitHub. Users can inspect, edit, copy, export and restore those versions, choose collaborators, or move the repository elsewhere. GitHub is a cloud service: this changes control over the saved knowledge, not whether any cloud is involved.
+
+This is curated external memory, not an automatic export of all Claude conversations or a guarantee that an agent remembers everything. Existing chat history remains with its provider unless separately exported or deleted. Saving a correction makes it available for later retrieval; the tool must still load the right files.
+
+Local storage does not mean offline model inference. Relevant content can be sent to the selected model provider while the agent works. Keep passwords, tokens and sign-in material outside Git; a private repository is not a credentials store. Repository access, model data handling and tool permissions are separate controls.
+
+Plain-text knowledge and procedures are portable. Changing to Codex or OpenCode still requires checking instruction and skill discovery, dependencies, sign-ins and permissions. Conversation history and scheduled tasks do not migrate with Git. Instructions guide behavior; they do not enforce technical access restrictions.
+
+## Start here
+
+- [Home](https://agentground.netlify.app/): The purpose of long-term memory, organized knowledge and reusable processes.
+- [How it works](https://agentground.netlify.app/how-it-works/): Where memory lives, how it is saved and reused, and what ownership and portability mean.
+- [Setup guide](https://agentground.netlify.app/guide/): Four steps with prompts and checks: brief, create the local workspace, back it up on GitHub, then a real task and a new-session memory test. Optional extras cover tool connections, scheduling, sharing and other AI tools.
+
+## Examples and questions
+
+- [Examples](https://agentground.netlify.app/examples/): Work scenarios showing how knowledge and procedures accumulate and support later tasks.
+- [FAQ](https://agentground.netlify.app/faq/): Memory, privacy, ownership, costs, tool compatibility and practical limits. Follow its official sources for current vendor details.

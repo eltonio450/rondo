@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://agentground.netlify.app/sitemap.xml

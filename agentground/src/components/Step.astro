@@ -1,0 +1,31 @@
+---
+import type { StepMeta } from '../data/guide';
+interface Props { step: StepMeta; goal: string; kicker?: string }
+const { step, goal, kicker = `Step ${step.badge}` } = Astro.props;
+const { id } = step;
+---
+<section class="step" id={id} aria-labelledby={`${id}-title`} data-step={id}>
+  <div class="step-rail" aria-hidden="true"><span class="step-number">{step.badge}</span></div>
+  <div class="step-body">
+    <p class="step-meta"><span>{kicker}</span><span>{step.duration}</span><span>{step.where}</span></p>
+    <h2 id={`${id}-title`}>{step.title}</h2>
+    <p class="step-goal" set:html={goal} />
+    <slot />
+  </div>
+</section>
+<style>
+.step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:28px;padding-block:64px;border-top:1px solid var(--line)}
+.step-rail{position:relative}
+.step-number{position:sticky;top:24px;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1px solid var(--ink);font-size:22px;font-weight:500;background:var(--paper)}
+.step-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--muted)}
+.step-meta span+span::before{content:'·';margin-right:18px;color:var(--line)}
+.step-meta span:first-child{color:var(--accent);font-weight:500}
+.step h2{font-size:clamp(30px,3.4vw,42px);margin:12px 0 14px}
+.step-goal{font-size:18px;color:var(--ink);max-width:720px}
+.step-body{max-width:820px;min-width:0}
+.step-body :global(.step-text){font-size:16px;line-height:1.75;max-width:720px;margin-top:16px}
+.step-body :global(.step-text strong){color:var(--ink);font-weight:500}
+.step-body :global(.step-text a),.step-body :global(.stuck a){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.step-body :global(:not(pre)>code){background:var(--surface);padding:1px 5px;border-radius:2px}
+@media(max-width:700px){.step{grid-template-columns:1fr;gap:6px;padding-block:44px}.step-number{position:static;width:44px;height:44px;font-size:18px}.step-goal{font-size:16px}}
+</style>

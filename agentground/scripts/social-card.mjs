@@ -1,0 +1,17 @@
+import { chromium } from '@playwright/test';
+import { readFile, access } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const font = (await readFile(path.join(root,'node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2'))).toString('base64');
+const bold = (await readFile(path.join(root,'node_modules/@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2'))).toString('base64');
+let channel;
+try { await access('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'); channel = 'chrome'; } catch {}
+const browser = await chromium.launch({channel,headless:true});
+const page = await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
+await page.setContent(`<!doctype html><html lang="en"><style>
+@font-face{font-family:DM;src:url(data:font/woff2;base64,${font})}@font-face{font-family:DM;font-weight:600;src:url(data:font/woff2;base64,${bold})}*{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#191817;font-family:DM;padding:38px 55px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d9d6ce;padding-bottom:23px}.logo{display:flex;gap:10px;align-items:center;font-size:25px;font-weight:600;letter-spacing:-1px}.bars{display:flex;gap:3px;align-items:end}.bars i{width:6px;height:17px;background:#191817}.bars i:nth-child(2){height:27px}.bars i:nth-child(3){height:21px;background:#6945d8}.guide{font-size:11px;color:#69665f}main{padding-block:35px 29px;display:flex;justify-content:space-between;align-items:end;gap:65px}h1{font-size:73px;line-height:1;letter-spacing:-4.3px;font-weight:600;margin:0}h1 span{color:#6945d8}.intro{width:285px;font-size:17px;line-height:1.6;color:#69665f}.button{background:#191817;color:#f7f6f2;padding:14px 18px;font-size:12px;margin-top:23px;border-radius:3px}section{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:1px solid #d9d6ce;margin-top:24px}article{padding:23px 26px;border-right:1px solid #d9d6ce;min-height:156px}article:first-child{padding-left:0}article:last-child{border:0;background:#eeebf3}.label{font-size:11px;color:#69665f;margin-bottom:20px}h2{font-size:25px;font-weight:600;letter-spacing:-1px;margin:0}article p{font-size:13px;color:#69665f;line-height:1.7;margin:12px 0 0}.accent{color:#6945d8}footer{font-size:11px;color:#69665f;margin-top:20px}</style><header><div class="logo"><span class="bars"><i></i><i></i><i></i></span>agentground</div><div class="guide">Already use Claude? Build your own agent.</div></header><main><h1>From Claude<br><span>to your own agent.</span></h1><div class="intro">Your knowledge. Your processes. Your tools. With a memory you control.<div class="button">Build my agent &nbsp; →</div></div></main><section><article><div class="label">01 / KNOWLEDGE</div><h2>Keep the context.</h2><p>Facts, sources and decisions, organized by subject.</p></article><article><div class="label">02 / PROCESSES</div><h2>Save your way.</h2><p>Reviewed procedures, ready to use again.</p></article><article><div class="label accent">03 / OWNERSHIP</div><h2>You keep it.</h2><p>Your files. Your private repository. Your choice of AI.</p></article></section><footer>Read · Work · Review · Save · Use again</footer></html>`);
+await page.evaluate(()=>document.fonts.ready);
+await page.screenshot({path:path.join(root,'public/social.png')});
+await browser.close();
+console.log('Generated public/social.png (1200 × 630).');

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.netlify/
+test-results/
+playwright-report/
+.env*
+.DS_Store

@@ -1,0 +1,101 @@
+---
+import { engines } from '../data/engines';
+const folder = [
+  ['AGENTS.md', 'Rules and an index of your memory'],
+  ['knowledge/', 'Sourced facts, decisions and context'],
+  ['skills/', 'Processes, with steps and checks'],
+  ['scripts/', 'Optional tools for repeated steps'],
+];
+---
+<figure class="engine-swap" data-engine-swap aria-labelledby="engine-swap-caption">
+  <div class="swap-grid">
+    <div class="node node-start" data-node="start">
+      <span class="node-kicker">You guide the memory</span>
+      <h3>You</h3>
+      <p>Ask, work together, review what is worth keeping.</p>
+    </div>
+
+    <div class="node node-engine" data-node="engine">
+      <span class="node-kicker">The AI tool · replaceable</span>
+      <div class="engine-choices" role="group" aria-label="Pick an engine">
+        {engines.map((engine, i) => <button type="button" data-engine={engine.id} aria-pressed={i === 0 ? 'true' : 'false'}>{engine.name}</button>)}
+      </div>
+      {engines.map((engine, i) => <p class="engine-detail" data-engine-detail={engine.id} hidden={i !== 0} set:html={engine.reads} />)}
+    </div>
+
+    <div class="node node-tools" data-node="tools">
+      <span class="node-kicker">Sources · when needed</span>
+      <h3>Email, files, CRM, spreadsheets</h3>
+      <p>Read useful evidence; save selected facts with sources and dates.</p>
+    </div>
+
+    <div class="node node-folder" data-node="folder">
+      <span class="node-kicker">Your memory · readable files</span>
+      <h3><svg viewBox="0 0 24 20" width="20" height="17" fill="none" aria-hidden="true"><path d="M1 5V2h8l3 3h11v14H1Z" stroke="currentColor" stroke-width="1.5"/></svg> my-agent</h3>
+      <dl>{folder.map(([name, role]) => <div><dt>{name}</dt><dd>{role}</dd></div>)}</dl>
+      <p class="same-folder" data-same-folder aria-live="polite">Same folder, whichever engine you pick.</p>
+    </div>
+
+    <div class="node node-github" data-node="github">
+      <span class="node-kicker">GitHub · private</span>
+      <h3>Your synchronized copy</h3>
+      <p>Push reviewed commits to save them online. Pull to receive changes from another clone.</p>
+    </div>
+
+    <span class="wire wire-h wire-start" aria-hidden="true"><span class="wide">asks</span><span class="narrow">↓ you ask the engine</span></span>
+    <span class="wire wire-h wire-tools" aria-hidden="true"><span class="wide">uses</span><span class="narrow">↓ the engine uses your tools</span></span>
+    <span class="wire wire-v wire-folder" aria-hidden="true"><span class="wide">reads &amp; saves</span><span class="narrow">↓ reads files, then saves reviewed updates</span></span>
+    <span class="wire wire-v wire-github" aria-hidden="true"><span class="wide">commit &amp; push</span><span class="narrow">↓ commit locally, then push to GitHub</span></span>
+  </div>
+  <figcaption id="engine-swap-caption">A new session reads your saved files again. You can change tools and keep the same memory, after configuring and checking retrieval. The files are yours; using a cloud AI can still send the context it reads to its provider.</figcaption>
+</figure>
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-engine-swap]')) {
+    const buttons = [...figure.querySelectorAll<HTMLButtonElement>('[data-engine]')];
+    const note = figure.querySelector<HTMLElement>('[data-same-folder]')!;
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      figure.querySelectorAll<HTMLElement>('[data-engine-detail]').forEach(p => { p.hidden = p.dataset.engineDetail !== button.dataset.engine; });
+      note.textContent = `${button.textContent} selected. Same memory files; check retrieval in that tool.`;
+      figure.querySelector('[data-node="folder"]')?.animate?.([{ boxShadow: '0 0 0 3px #6945d8' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 700 });
+    }));
+  }
+</script>
+<style>
+.engine-swap{margin:0}
+.swap-grid{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1.25fr) 64px minmax(0,1fr);grid-template-areas:"start c1 engine c2 tools" ". . v1 . ." ". . folder . ." ". . v2 . ." ". . github . .";align-items:start}
+.node{border:1px solid var(--line);background:var(--white);padding:20px 22px;min-width:0}
+.node-start{grid-area:start}.node-engine{grid-area:engine;border-color:var(--ink)}.node-tools{grid-area:tools}.node-folder{grid-area:folder;background:#f1edfb;border-color:var(--accent)}.node-github{grid-area:github}
+.node-kicker{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.node h3{font-size:19px;display:flex;align-items:center;gap:8px}
+.node p{font-size:13px;margin-top:6px}
+.engine-choices{display:flex;flex-wrap:wrap;gap:6px}
+.engine-choices button{border:1px solid var(--line);background:transparent;border-radius:30px;padding:8px 14px;font-size:13px;color:var(--muted)}
+.engine-choices button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.engine-choices button:hover{border-color:var(--ink)}
+.engine-detail{margin-top:12px!important}
+.engine-detail :global(code){font-size:12px;background:var(--surface);padding:1px 4px}
+.node-folder dl{margin:12px 0 0;display:grid;gap:6px}
+.node-folder dl div{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:13px}
+.node-folder dt{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.node-folder dd{margin:0;color:var(--muted)}
+.same-folder{color:var(--accent)!important;font-weight:500;margin-top:12px!important}
+.wire{position:relative;font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.wire .narrow{display:none}
+.wire-start{grid-area:c1}.wire-tools{grid-area:c2}.wire-folder{grid-area:v1}.wire-github{grid-area:v2}
+.wire-h{margin-top:46px;padding-bottom:16px}
+.wire-h::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink)}
+.wire-start::before{content:'';position:absolute;right:0;top:calc(50% - 4px);border:4px solid transparent;border-left:6px solid var(--ink);border-right:0}
+.wire-tools::before{content:'';position:absolute;right:0;top:calc(50% - 4px);border:4px solid transparent;border-left:6px solid var(--ink);border-right:0}
+.wire-v{height:52px;justify-content:flex-start;padding-left:calc(50% + 12px)}
+.wire-v::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--ink)}
+.engine-swap figcaption{margin-top:22px;font-size:14px;color:var(--muted);max-width:720px}
+@media(max-width:900px){
+  .swap-grid{display:flex;flex-direction:column}
+  .node-start{order:0}.wire-start{order:1}.node-engine{order:2}.wire-tools{order:3}.node-tools{order:4}.wire-folder{order:5}.node-folder{order:6}.wire-github{order:7}.node-github{order:8}
+  .wire,.wire-h,.wire-v{height:auto;margin:0;padding:12px 0;justify-content:flex-start}
+  .wire::before,.wire::after{display:none}
+  .wire .wide{display:none}.wire .narrow{display:inline;font-size:12px}
+}
+@media(max-width:400px){.node{padding:16px}.node-folder dl div{grid-template-columns:84px 1fr}}
+</style>

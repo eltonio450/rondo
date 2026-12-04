@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string; }
+const {title = 'Agentground — From Claude to your own agent', description = 'Already use Claude? Build your own agent with Claude Code: your knowledge, processes and connected tools, backed by long-term memory you control. No coding.'} = Astro.props;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const links = [
+  {href:'/how-it-works/',label:'How it works'},
+  {href:'/guide/',label:'Guide'},
+  {href:'/examples/',label:'Examples'},
+  {href:'/faq/',label:'FAQ'},
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f6f2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/social.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-header container">
+      <a class="wordmark" href="/" aria-label="Agentground home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>agentground</a>
+      <nav aria-label="Main navigation">{links.map(link=><a href={link.href} aria-current={path.startsWith(link.href)?'page':undefined}>{link.label}</a>)}</nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer container">
+      <div><a class="wordmark" href="/">agentground</a><p>Long-term memory. Organized knowledge. Yours to keep.</p></div>
+      <nav class="footer-links" aria-label="Footer navigation">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="/faq/#sources">Sources</a><a href="/llms.txt">llms.txt</a></nav>
+      <p class="footer-note">An independent guide, not affiliated with Anthropic, OpenAI, OpenCode or GitHub. Product facts checked on 20 October 2026. No signup. No tracking.</p>
+    </footer>
+    <div id="copy-toast" class="toast" role="status" aria-live="polite" hidden>Copied to clipboard</div>
+    <script>
+      document.addEventListener('click', async (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-target]');
+        if (!button) return;
+        const target = document.getElementById(button.dataset.copyTarget || '');
+        if (!target) return;
+        const value = target instanceof HTMLTextAreaElement ? target.value : target.textContent || '';
+        const toast = document.getElementById('copy-toast')!;
+        try {
+          await navigator.clipboard.writeText(value.trim());
+          toast.textContent = 'Copied. Now paste it where the step says.';
+        } catch {
+          const disclosure = target.closest('details');
+          if (disclosure) disclosure.open = true;
+          if (target instanceof HTMLTextAreaElement) { target.focus(); target.select(); }
+          else { const range = document.createRange(); range.selectNodeContents(target); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); target.scrollIntoView({block:'center'}); }
+          toast.textContent = 'Text selected. Use your system’s Copy command.';
+        }
+        toast.hidden = false;
+        window.setTimeout(() => { toast.hidden = true; }, 3500);
+      });
+    </script>
+  </body>
+</html>
+<style>
+.site-header{height:90px;display:flex;align-items:center;justify-content:space-between;gap:28px;border-bottom:1px solid var(--line)}.wordmark{display:inline-flex;align-items:center;gap:11px;font-size:24px;font-weight:600;letter-spacing:-1.1px;line-height:1.2}.brand-mark{width:24px;height:25px;display:flex;align-items:end;gap:3px}.brand-mark i{display:block;width:6px;background:var(--ink);height:15px}.brand-mark i:nth-child(2){height:25px}.brand-mark i:nth-child(3){height:20px;background:var(--accent)}.brand-mark i{transform-origin:bottom}.wordmark:hover .brand-mark i{animation:bar .7s cubic-bezier(.3,.7,.3,1)}.wordmark:hover .brand-mark i:nth-child(2){animation-delay:.08s}.wordmark:hover .brand-mark i:nth-child(3){animation-delay:.16s}@keyframes bar{40%{transform:scaleY(.45)}}.site-header nav{display:flex;align-items:center;gap:36px;font-size:13px}.site-header nav>a{padding:10px 0;color:var(--muted)}.site-header nav>a:hover,.site-header nav>a[aria-current]{color:var(--ink)}.site-header nav>a[aria-current]{text-decoration:underline;text-underline-offset:7px}.site-footer{padding-block:38px 26px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:32px}.site-footer p{font-size:13px;margin-top:14px}.footer-links{display:flex;flex-wrap:wrap;justify-content:end;gap:18px;font-size:12px;max-width:470px}.footer-note{grid-column:1/-1;font-size:11px!important}.footer-links a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.site-header{height:auto;flex-direction:column;align-items:flex-start;padding-block:22px 15px;gap:22px}.wordmark{font-size:23px}.site-header nav{justify-content:space-between;width:100%;gap:15px;font-size:12px}.site-header nav>a{padding:4px 0}.site-footer{grid-template-columns:1fr;gap:22px}.footer-links{justify-content:start;gap:13px 20px}.footer-note{margin-top:0!important}}
+</style>
